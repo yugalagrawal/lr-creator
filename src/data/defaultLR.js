@@ -1,0 +1,77 @@
+export const defaultLR = {
+  lrNumber: '',
+  copyType: ['Lorry Copy'],
+  date: new Date().toISOString().split('T')[0],
+  issuingOffice: '',
+  issuingState: '',
+  issuingGSTIN: '',
+  issuingMobile: '',
+  deliveryOffice: '',
+  deliveryState: '',
+  deliveryGSTIN: '',
+  deliveryMobile: '',
+  from: '',
+  to: '',
+  vehicleNumber: '',
+
+  // Consignor
+  consignorName: '',
+  consignorAddress: '',
+  consignorState: '',
+  consignorGSTIN: '',
+  consignorPinCode: '',
+  consignorEmail: '',
+  consignorMobile: '',
+  consignorPhone: '',
+  consignorPAN: '',
+  consignorCode: '',
+
+  // Consignee
+  consigneeName: '',
+  consigneeAddress: '',
+  consigneeState: '',
+  consigneeGSTIN: '',
+  consigneePinCode: '',
+  consigneeEmail: '',
+  consigneeMobile: '',
+  consigneePhone: '',
+  consigneePAN: '',
+  consigneeCode: '',
+
+  // Shipment
+  pkgs: '',
+  packing: '',
+  privateMark: '',
+  declaredValue: '',
+  wtUnit: 'MT',
+  description: '',
+  productCode: '',
+  cnsNo: '',
+  cnsDate: '',
+  actualWt: '',
+  chargedWt: '',
+  insuranceCompany: '',
+  policyNo: '',
+  policyDate: '',
+  volumeL: '',
+  volumeB: '',
+  volumeH: '',
+  volumeCFT: '',
+
+  // Invoices (replaces invoiceNo, ewayBillNo, ewayValidUpto)
+  invoices: [{ ewayBillNo: '', invoiceNo: '', invoiceDate: '', invoiceAmount: '', packagingType: '', partNo: '', quantity: '', remarks: '' }],
+
+  // Booking/segment (keep these)
+  segment: '',
+  loadType: '',
+  risk: '',
+  expectedDeliveryDate: '',
+  bookingBasis: '',
+  gstPayableBy: '',
+  mrNo: '',
+  mrDate: '',
+  tbbLocation: '',
+
+  // Status
+  status: 'draft',
+};

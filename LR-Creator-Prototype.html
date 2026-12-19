@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LR Creator — Prototype</title>
+<style>
+  :root{
+    --orange-500:#f97316; --orange-600:#ea580c; --orange-700:#c2410c;
+    --red-600:#dc2626; --red-700:#b91c1c;
+    --green-500:#22c55e; --green-600:#16a34a;
+    --yellow-500:#eab308;
+    --blue-500:#3b82f6;
+    --gray-50:#f9fafb; --gray-100:#f3f4f6; --gray-200:#e5e7eb; --gray-300:#d1d5db;
+    --gray-400:#9ca3af; --gray-500:#6b7280; --gray-600:#4b5563; --gray-700:#374151; --gray-800:#1f2937;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f1f5f9;color:var(--gray-800);}
+  button{font-family:inherit;cursor:pointer;}
+  input,select{font-family:inherit;}
+
+  /* ── Header ─────────────────────────────────────────── */
+  header{background:#fff;border-bottom:1px solid var(--gray-200);position:sticky;top:0;z-index:30;box-shadow:0 1px 2px rgba(0,0,0,.04);}
+  .header-inner{max-width:1280px;margin:0 auto;padding:0 16px;height:56px;display:flex;align-items:center;justify-content:space-between;}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:20px;letter-spacing:-.5px;}
+  .brand .divider{color:var(--gray-300);margin:0 4px;}
+  .brand .app-name{font-weight:600;font-size:14px;color:var(--gray-700);}
+  .icon-btn{border:none;background:none;padding:6px;border-radius:8px;color:var(--gray-500);}
+  .icon-btn:hover{background:var(--gray-100);}
+  .header-actions{display:flex;gap:8px;}
+
+  /* ── Buttons ────────────────────────────────────────── */
+  .btn{display:inline-flex;align-items:center;gap:6px;border:none;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:600;transition:.15s;}
+  .btn-gray{background:var(--gray-100);color:var(--gray-600);}
+  .btn-gray:hover{background:var(--gray-200);}
+  .btn-primary{background:var(--orange-500);color:#fff;}
+  .btn-primary:hover{background:var(--orange-600);}
+  .btn-success{background:var(--green-500);color:#fff;}
+  .btn-success:hover{background:var(--green-600);}
+  .btn-outline{background:#fff;border:1px solid var(--gray-300);color:var(--gray-600);}
+  .btn-outline:hover{background:var(--gray-50);}
+
+  /* ── Home ───────────────────────────────────────────── */
+  main{max-width:1280px;margin:0 auto;padding:24px 16px;}
+  .home-wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px;}
+  .create-card{width:100%;display:flex;align-items:center;gap:16px;background:linear-gradient(to bottom right,var(--orange-500),var(--red-600));color:#fff;border:none;border-radius:16px;padding:16px 24px;box-shadow:0 4px 10px rgba(0,0,0,.12);text-align:left;}
+  .create-card:hover{background:linear-gradient(to bottom right,var(--orange-600),var(--red-700));}
+  .create-icon{background:rgba(255,255,255,.2);border-radius:12px;padding:8px;display:flex;}
+  .create-title{font-weight:700;font-size:16px;}
+  .create-sub{color:#fed7aa;font-size:12px;}
+  .saved-card{width:100%;display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--gray-200);border-radius:16px;padding:12px 24px;text-align:left;}
+  .saved-card:hover{border-color:#fdba74;background:#fff7ed;}
+  .saved-icon{background:#ffedd5;border-radius:12px;padding:8px;color:var(--orange-500);}
+  .saved-title{font-weight:600;font-size:14px;}
+  .saved-sub{color:var(--gray-400);font-size:12px;}
+
+  .tabs-card{background:#fff;border:1px solid var(--gray-200);border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.03);}
+  .tabs-row{display:flex;border-bottom:1px solid var(--gray-200);}
+  .tab-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;font-size:13px;font-weight:600;background:none;border:none;border-bottom:2px solid transparent;color:var(--gray-500);}
+  .tab-btn.active-draft{border-color:var(--orange-500);color:var(--orange-600);background:#fff7ed80;}
+  .tab-btn.active-final{border-color:var(--green-500);color:var(--green-600);background:#f0fdf480;}
+  .tab-count{font-size:11px;padding:2px 6px;border-radius:999px;font-weight:700;background:var(--gray-100);color:var(--gray-500);}
+  .tab-btn.active-draft .tab-count{background:#ffedd5;color:var(--orange-600);}
+  .tab-btn.active-final .tab-count{background:#dcfce7;color:var(--green-600);}
+  .search-wrap{padding:12px 16px;border-bottom:1px solid var(--gray-100);}
+  .search-input{width:100%;font-size:13px;padding:8px 12px;border-radius:12px;border:1px solid var(--gray-200);background:var(--gray-50);outline:none;}
+  .search-input:focus{border-color:var(--orange-400,#fb923c);box-shadow:0 0 0 2px #fed7aa;}
+  .list-body{padding:10px;display:flex;flex-direction:column;gap:8px;min-height:120px;}
+  .empty-note{color:var(--gray-400);font-size:13px;text-align:center;padding:32px 0;}
+
+  .lr-card{background:#fff;border:1px solid var(--gray-200);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:12px;transition:.15s;}
+  .lr-card:hover{box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .lr-card.clickable{cursor:pointer;}
+  .lr-card.clickable:hover{border-color:#86efac;}
+  .lr-status-icon{border-radius:8px;padding:8px;flex-shrink:0;}
+  .lr-status-icon.draft{background:#fefce8;color:var(--yellow-500);}
+  .lr-status-icon.final{background:#f0fdf4;color:var(--green-500);}
+  .lr-card-body{flex:1;min-width:0;}
+  .lr-row1{display:flex;align-items:center;gap:8px;}
+  .lr-num{font-weight:700;font-size:14px;flex-shrink:0;}
+  .lr-num.empty{color:var(--gray-400);font-weight:400;font-style:italic;}
+  .badge{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:600;flex-shrink:0;}
+  .badge.draft{background:#fef9c3;color:#a16207;}
+  .badge.final{background:#dcfce7;color:#15803d;}
+  .lr-date{font-size:12px;color:var(--gray-400);}
+  .lr-row2{display:flex;align-items:center;gap:8px;margin-top:2px;font-size:12px;color:var(--gray-500);}
+  .lr-row3{font-size:12px;color:var(--gray-400);margin-top:2px;}
+  .lr-actions{display:flex;gap:2px;flex-shrink:0;}
+  .lr-actions button{border:none;background:none;padding:8px;border-radius:8px;}
+  .lr-actions .act-view{color:#3b82f6;} .lr-actions .act-view:hover{background:#eff6ff;}
+  .lr-actions .act-edit{color:var(--orange-500);} .lr-actions .act-edit:hover{background:#fff7ed;}
+  .lr-actions .act-del{color:#f87171;} .lr-actions .act-del:hover{background:#fef2f2;}
+
+  /* ── Editor ─────────────────────────────────────────── */
+  .editor-wrap{display:flex;gap:16px;align-items:flex-start;}
+  .form-col{width:380px;flex-shrink:0;display:flex;flex-direction:column;gap:16px;}
+  .preview-col{position:sticky;top:76px;flex:1;min-width:0;}
+  .preview-panel{background:#fff;border:1px solid var(--gray-200);border-radius:16px;box-shadow:0 6px 16px rgba(0,0,0,.08);padding:12px;}
+  .preview-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+  .preview-label{font-size:11px;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.05em;}
+  .copies-badge{font-size:11px;font-weight:600;color:var(--orange-600);background:#fff7ed;padding:2px 8px;border-radius:999px;}
+  .preview-actions{margin-top:12px;display:flex;gap:8px;}
+  .preview-actions .btn{flex:1;justify-content:center;font-size:12px;padding:6px 8px;}
+
+  .section-card{background:#fff;border:1px solid var(--gray-200);border-radius:12px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.03);}
+  .section-card.accent-orange{border-color:#fed7aa;}
+  .section-card.accent-blue{border-color:#bfdbfe;}
+  .section-card.accent-green{border-color:#bbf7d0;}
+  .section-card.accent-purple{border-color:#e9d5ff;}
+  .section-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--gray-400);margin-bottom:12px;}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+  .field-label{display:block;font-size:11px;font-weight:600;color:var(--gray-500);margin-bottom:4px;}
+  .field-label .req{color:#ef4444;margin-left:2px;}
+  .field-row-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+  input[type=text],input[type=date],input[type=number],select.f-select{
+    width:100%;border-radius:8px;border:1px solid var(--gray-300);background:#fff;padding:6px 10px;font-size:13px;outline:none;
+  }
+  input:focus,select.f-select:focus{border-color:#fb923c;box-shadow:0 0 0 2px #fed7aa;}
+  .sub-field label{display:block;font-size:11px;color:var(--gray-400);margin-bottom:2px;}
+  .sub-field input{border-radius:6px;border:1px solid var(--gray-200);background:var(--gray-50);padding:4px 8px;font-size:12px;}
+  .pick-link{font-size:11px;color:var(--orange-500);font-weight:600;border:none;background:none;padding:2px 6px;border-radius:6px;}
+  .pick-link:hover{background:#fff7ed;color:var(--orange-700);}
+
+  .party-flex{display:flex;gap:12px;}
+  .party-block{flex:1;min-width:0;background:#fff;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;}
+  .party-block.consignor{border:1px solid #bfdbfe;}
+  .party-block.consignee{border:1px solid #bbf7d0;}
+  .party-block .party-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-400);}
+
+  .expand-toggle{border:none;background:none;color:var(--orange-500);font-size:12px;font-weight:600;margin-top:8px;}
+  .expand-toggle:hover{color:var(--orange-700);}
+
+  table.inv-edit{width:100%;border-collapse:collapse;font-size:11px;min-width:560px;}
+  table.inv-edit th{background:var(--gray-100);border:1px solid var(--gray-200);padding:4px 6px;font-weight:600;color:var(--gray-500);text-align:left;}
+  table.inv-edit td{border:1px solid var(--gray-200);padding:0;}
+  table.inv-edit td input{border:none;background:transparent;padding:4px 6px;font-size:11px;border-radius:0;width:100%;}
+  .inv-scroll{overflow-x:auto;}
+  .inv-remove{color:#fca5a5;border:none;background:none;font-size:12px;padding:2px 6px;}
+  .inv-remove:hover{color:#ef4444;}
+  .inv-add{font-size:11px;color:var(--orange-500);border:none;background:none;font-weight:600;}
+
+  /* ── Copy type multi-select ─────────────────────────── */
+  .copytype-wrap{position:relative;}
+  .copytype-btn{width:100%;text-align:left;border-radius:8px;border:1px solid var(--gray-300);background:#fff;padding:6px 10px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .copytype-dropdown{position:absolute;z-index:40;margin-top:4px;min-width:200px;background:#fff;border:1px solid var(--gray-200);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:6px;}
+  .copytype-dropdown label{display:flex;align-items:center;gap:8px;padding:6px 8px;font-size:13px;border-radius:8px;cursor:pointer;}
+  .copytype-dropdown label:hover{background:#fff7ed;}
+  .copytype-dropdown .all-opt{font-weight:700;color:var(--orange-600);border-bottom:1px solid var(--gray-100);margin-bottom:4px;}
+
+  /* ── Full preview view ──────────────────────────────── */
+  .full-preview-wrap{display:flex;flex-direction:column;align-items:center;}
+  .full-preview-card{background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.12);border:1px solid var(--gray-200);padding:24px;}
+
+  /* ── LR Print Sheet (verbatim from the real app) ───── */
+  .lr-print-sheet{width:148mm;min-height:105mm;font-size:6.5pt;font-family:Arial,sans-serif;background:#fff;color:#000;line-height:1.2;}
+  .lr-table{border-collapse:collapse;width:100%;}
+  .lr-table td,.lr-table th{border:0.5px solid #000;padding:1px 3px;vertical-align:top;line-height:1.3;}
+  .lr-field-label{font-size:5.5pt;color:#555;display:block;}
+  .lr-field-value{font-size:6.5pt;font-weight:600;color:#000;min-height:9px;display:block;white-space:nowrap;overflow:hidden;}
+  .lr-field-value.block{white-space:normal;word-break:break-word;overflow:hidden;}
+
+  @media print{
+    body *{visibility:hidden !important;}
+    #lr-preview,#lr-preview *{visibility:visible !important;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}
+    #lr-preview{position:absolute !important;top:0;left:0;width:148mm !important;margin:0 !important;padding:0 !important;box-shadow:none !important;border:none !important;}
+    .lr-copy-page{page-break-inside:avoid;break-inside:avoid;}
+    .lr-copy-page:not(:last-child){page-break-after:always;break-after:page;}
+    @page{size:148mm 210mm;margin:0;}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* =========================================================================
+   LR CREATOR — STATIC PROTOTYPE
+   Plain HTML/CSS/JS re-implementation of the React app, for dev hand-off.
+   Mirrors: App.jsx, LRForm.jsx, LRPreview.jsx, useLRStore.js, defaultLR.js
+   No build step, no dependencies — open this file directly in a browser.
+   ========================================================================= */
+
+// ── Reference data (trimmed from src/data/seedData.js) ──────────────────
+const OFFICES = [
+  { name:'Bengaluru HQ', address:'14, Hosur Road, Electronic City, Bengaluru – 560100', state:'Karnataka', gstin:'29AABCD1234F1Z5', mobile:'9880012345' },
+  { name:'Delhi Branch', address:'22, Udyog Vihar Phase 4, Gurugram, Haryana – 122015', state:'Delhi NCR', gstin:'07AABCD1234F1Z2', mobile:'9810056789' },
+  { name:'Mumbai West', address:'Unit 5, Bharat Industrial Estate, LBS Marg, Vikhroli, Mumbai – 400083', state:'Maharashtra', gstin:'27AABCD1234F1Z8', mobile:'9820098765' },
+  { name:'Chennai South', address:'18, GST Road, Tambaram, Chennai – 600045', state:'Tamil Nadu', gstin:'33AABCD1234F1Z1', mobile:'9444022233' },
+  { name:'Hyderabad Central', address:'7-1-58, Ameerpet, Hyderabad – 500016', state:'Telangana', gstin:'36AABCD1234F1Z4', mobile:'9848033344' },
+];
+const VEHICLES = [
+  { vehicleNumber:'KA01AB1234', insuranceCompany:'New India Assurance', policyNo:'NIA/2025/KA01AB1234' },
+  { vehicleNumber:'MH12CD5678', insuranceCompany:'HDFC ERGO', policyNo:'HDFC/2025/MH12CD5678' },
+  { vehicleNumber:'TN09EF9012', insuranceCompany:'Bajaj Allianz', policyNo:'BAJ/2025/TN09EF9012' },
+  { vehicleNumber:'DL4CAF3456', insuranceCompany:'ICICI Lombard', policyNo:'ICICI/2025/DL4CAF3456' },
+];
+const PARTIES = [
+  { name:'Tata Motors Ltd', gstin:'27AAACT2727Q1ZW', mobile:'9821100001', email:'logistics@tatamotors.com', address:'Plant 1, Pimpri, Pune – 411018', state:'Maharashtra', pinCode:'411018' },
+  { name:'Reliance Retail', gstin:'27AAACR4849R1ZH', mobile:'9833200002', email:'supply@relianceretail.com', address:'RCP, Ghansoli, Navi Mumbai – 400701', state:'Maharashtra', pinCode:'400701' },
+  { name:'Infosys BPM', gstin:'29AAACI1474H1ZN', mobile:'9880300003', email:'ops@infosys.com', address:'Infosys Campus, Electronics City, Bengaluru – 560100', state:'Karnataka', pinCode:'560100' },
+  { name:'Hindustan Unilever', gstin:'27AAACH4108A1Z7', mobile:'9821400004', email:'scm@hul.in', address:'Andheri East, Mumbai – 400069', state:'Maharashtra', pinCode:'400069' },
+  { name:'Mahindra Logistics', gstin:'27AABCM7310M1Z3', mobile:'9822700007', email:'ops@mahindralogistics.com', address:'Vikhroli West, Mumbai – 400083', state:'Maharashtra', pinCode:'400083' },
+];
+
+const COPY_TYPE_OPTIONS = ['Lorry Copy','Consignor Copy','Consignee Copy','File Copy'];
+const LS_KEY = 'lrp_records_v1';
+
+// ── Schema (mirrors src/data/defaultLR.js) ───────────────────────────────
+function emptyInvoiceRow(){ return { ewayBillNo:'', invoiceNo:'', invoiceDate:'', invoiceAmount:'', packagingType:'', partNo:'', quantity:'', remarks:'' }; }
+function todayISO(){ return new Date().toISOString().split('T')[0]; }
+
+function defaultLR(){
+  return {
+    lrNumber:'', copyType:['Lorry Copy'], date: todayISO(),
+    issuingOffice:'', issuingState:'', issuingGSTIN:'', issuingMobile:'',
+    deliveryOffice:'', deliveryState:'', deliveryGSTIN:'', deliveryMobile:'',
+    from:'', to:'', vehicleNumber:'',
+    consignorName:'', consignorAddress:'', consignorState:'', consignorGSTIN:'', consignorPinCode:'', consignorEmail:'', consignorMobile:'', consignorPhone:'',
+    consigneeName:'', consigneeAddress:'', consigneeState:'', consigneeGSTIN:'', consigneePinCode:'', consigneeEmail:'', consigneeMobile:'', consigneePhone:'',
+    pkgs:'', packing:'', privateMark:'', declaredValue:'', wtUnit:'MT', description:'', productCode:'',
+    actualWt:'', chargedWt:'', insuranceCompany:'', policyNo:'',
+    volumeL:'', volumeB:'', volumeH:'', volumeCFT:'',
+    invoices:[emptyInvoiceRow()],
+    segment:'', loadType:'', risk:'', expectedDeliveryDate:'', bookingBasis:'', gstPayableBy:'',
+    mrNo:'', mrDate:'', tbbLocation:'',
+    status:'draft',
+  };
+}
+
+// ── Seed records (trimmed sample of src/data/seedData.js, updated to the
+//    current `invoices[]` schema so the prototype renders correctly) ────
+function seedRecords(){
+  const base = [
+    { lrNumber:'A175001', status:'final', date:'2026-05-02', issuingOffice:'Bengaluru HQ', issuingState:'Karnataka', issuingGSTIN:'29AABCD1234F1Z5', issuingMobile:'9880012345', deliveryOffice:'Mumbai West', deliveryState:'Maharashtra', deliveryGSTIN:'27AABCD1234F1Z8', deliveryMobile:'9820098765', from:'Bengaluru', to:'Mumbai', vehicleNumber:'KA01AB1234', insuranceCompany:'New India Assurance', policyNo:'NIA/2025/KA01AB1234', consignorName:'Infosys BPM', consignorAddress:'Infosys Campus, Electronics City, Bengaluru – 560100', consignorState:'Karnataka', consignorPinCode:'560100', consignorMobile:'9880300003', consignorGSTIN:'29AAACI1474H1ZN', consigneeName:'Reliance Retail', consigneeAddress:'RCP, Ghansoli, Navi Mumbai – 400701', consigneeState:'Maharashtra', consigneePinCode:'400701', consigneeMobile:'9833200002', consigneeGSTIN:'27AAACR4849R1ZH', pkgs:'24', actualWt:'1800', chargedWt:'1800', wtUnit:'Kg', segment:'FTL', bookingBasis:'topay', gstPayableBy:'consignee', copyType:['Lorry Copy'], invoices:[{...emptyInvoiceRow(), ewayBillNo:'EWB2610500001', invoiceNo:'INV/BLR/2026/00412', invoiceAmount:'18000'}] },
+    { lrNumber:'A175002', status:'final', date:'2026-05-05', issuingOffice:'Delhi Branch', issuingState:'Delhi NCR', issuingGSTIN:'07AABCD1234F1Z2', issuingMobile:'9810056789', deliveryOffice:'Chennai South', deliveryState:'Tamil Nadu', deliveryGSTIN:'33AABCD1234F1Z1', deliveryMobile:'9444022233', from:'Delhi', to:'Chennai', vehicleNumber:'DL4CAF3456', insuranceCompany:'ICICI Lombard', policyNo:'ICICI/2025/DL4CAF3456', consignorName:'Mahindra Logistics', consignorAddress:'Vikhroli West, Mumbai – 400083', consignorState:'Maharashtra', consignorPinCode:'400083', consignorMobile:'9822700007', consignorGSTIN:'27AABCM7310M1Z3', consigneeName:'Hindustan Unilever', consigneeAddress:'Andheri East, Mumbai – 400069', consigneeState:'Maharashtra', consigneePinCode:'400069', consigneeMobile:'9821400004', consigneeGSTIN:'27AAACH4108A1Z7', pkgs:'40', actualWt:'12', chargedWt:'12', wtUnit:'MT', segment:'FTL', bookingBasis:'paid', gstPayableBy:'consignor', copyType:['Lorry Copy','Consignor Copy'], invoices:[{...emptyInvoiceRow(), ewayBillNo:'EWB2610500002', invoiceNo:'INV/DEL/2026/00823', invoiceAmount:'32000'}] },
+    { lrNumber:'A175003', status:'final', date:'2026-05-08', issuingOffice:'Mumbai West', issuingState:'Maharashtra', issuingGSTIN:'27AABCD1234F1Z8', issuingMobile:'9820098765', deliveryOffice:'Hyderabad Central', deliveryState:'Telangana', deliveryGSTIN:'36AABCD1234F1Z4', deliveryMobile:'9848033344', from:'Mumbai', to:'Hyderabad', vehicleNumber:'MH12CD5678', insuranceCompany:'HDFC ERGO', policyNo:'HDFC/2025/MH12CD5678', consignorName:'Reliance Retail', consignorAddress:'RCP, Ghansoli, Navi Mumbai – 400701', consignorState:'Maharashtra', consignorPinCode:'400701', consignorMobile:'9833200002', consignorGSTIN:'27AAACR4849R1ZH', consigneeName:'Tata Motors Ltd', consigneeAddress:'Plant 1, Pimpri, Pune – 411018', consigneeState:'Maharashtra', consigneePinCode:'411018', consigneeMobile:'9821100001', consigneeGSTIN:'27AAACT2727Q1ZW', pkgs:'60', actualWt:'8.5', chargedWt:'9', wtUnit:'MT', segment:'FTL', bookingBasis:'topay', gstPayableBy:'consignee', copyType:['Lorry Copy'], invoices:[{...emptyInvoiceRow(), ewayBillNo:'EWB2610500003', invoiceNo:'INV/MUM/2026/01105', invoiceAmount:'24500'}] },
+    { lrNumber:'A175016', status:'draft', date:'2026-06-12', issuingOffice:'Mumbai West', issuingState:'Maharashtra', issuingGSTIN:'27AABCD1234F1Z8', issuingMobile:'9820098765', deliveryOffice:'Chennai South', deliveryState:'Tamil Nadu', deliveryGSTIN:'33AABCD1234F1Z1', deliveryMobile:'9444022233', from:'Mumbai', to:'Chennai', vehicleNumber:'MH12CD5678', insuranceCompany:'HDFC ERGO', policyNo:'HDFC/2025/MH12CD5678', consignorName:'Reliance Retail', consignorAddress:'RCP, Ghansoli, Navi Mumbai – 400701', consignorState:'Maharashtra', consignorPinCode:'400701', consignorMobile:'9833200002', consignorGSTIN:'27AAACR4849R1ZH', consigneeName:'Tata Motors Ltd', consigneeAddress:'Plant 1, Pimpri, Pune – 411018', consigneeState:'Maharashtra', consigneePinCode:'411018', consigneeMobile:'9821100001', consigneeGSTIN:'27AAACT2727Q1ZW', pkgs:'36', actualWt:'6', chargedWt:'6', wtUnit:'MT', segment:'FTL', bookingBasis:'topay', gstPayableBy:'consignee', copyType:['Lorry Copy','Consignor Copy','Consignee Copy','File Copy'], invoices:[{...emptyInvoiceRow(), ewayBillNo:'EWB2610600001', invoiceNo:'INV/MUM/2026/01401', invoiceAmount:'17500'}] },
+    { lrNumber:'A175017', status:'draft', date:'2026-06-13', issuingOffice:'Delhi Branch', issuingState:'Delhi NCR', issuingGSTIN:'07AABCD1234F1Z2', issuingMobile:'9810056789', deliveryOffice:'Bengaluru HQ', deliveryState:'Karnataka', deliveryGSTIN:'29AABCD1234F1Z5', deliveryMobile:'9880012345', from:'Delhi', to:'Bengaluru', vehicleNumber:'DL4CAF3456', insuranceCompany:'ICICI Lombard', policyNo:'ICICI/2025/DL4CAF3456', consignorName:'Mahindra Logistics', consignorAddress:'Vikhroli West, Mumbai – 400083', consignorState:'Maharashtra', consignorPinCode:'400083', consignorMobile:'9822700007', consignorGSTIN:'27AABCM7310M1Z3', consigneeName:'Hindustan Unilever', consigneeAddress:'Andheri East, Mumbai – 400069', consigneeState:'Maharashtra', consigneePinCode:'400069', consigneeMobile:'9821400004', consigneeGSTIN:'27AAACH4108A1Z7', pkgs:'22', actualWt:'4', chargedWt:'4', wtUnit:'MT', segment:'FTL', copyType:['Lorry Copy'], invoices:[{...emptyInvoiceRow(), ewayBillNo:'EWB2610600002'}] },
+  ];
+  return base.map((r,i) => ({ ...defaultLR(), ...r, id:'seed'+i, createdAt:new Date().toISOString(), updatedAt:new Date().toISOString() }));
+}
+
+// ── Store (mirrors src/hooks/useLRStore.js) ─────────────────────────────
+function loadRecords(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  const seeded = seedRecords();
+  persist(seeded);
+  return seeded;
+}
+function persist(recs){ localStorage.setItem(LS_KEY, JSON.stringify(recs)); }
+function generateId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function getNextLRNumber(recs){
+  const nums = recs.map(r=>r.lrNumber).filter(Boolean).map(n=>parseInt(String(n).replace(/\D/g,''),10)).filter(n=>!isNaN(n));
+  const max = nums.length ? Math.max(...nums) : 175050;
+  return 'A' + String(max+1).padStart(6,'0');
+}
+
+// ── Global app state ─────────────────────────────────────────────────────
+let records = loadRecords();
+let view = 'home'; // home | editor | fullPreview
+let activeLR = null;
+let activeTab = 'drafts';
+let searchDraft = '', searchFinal = '';
+let shipExpand = false;
+let copyDropdownOpen = false;
+
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// ── Icons (tiny inline SVGs, stand-ins for lucide-react) ────────────────
+const ICONS = {
+  back:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>',
+  plus:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>',
+  book:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+  clock:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+  check:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg>',
+  eye:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+  edit:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>',
+  trash:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg>',
+  download:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>',
+  printer:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg>',
+  save:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>',
+};
+
+// ── Root render dispatcher ──────────────────────────────────────────────
+function render(){
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <header>
+      <div class="header-inner">
+        <div style="display:flex;align-items:center;gap:12px;">
+          ${view!=='home' ? `<button class="icon-btn" onclick="LRP.goHome()">${ICONS.back}</button>` : ''}
+          <div class="brand">
+            <span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;background:#f97316;border-radius:8px;color:#fff;font-size:14px;">LT</span>
+            lets transport
+            <span class="divider">|</span>
+            <span class="app-name">LR Creator</span>
+          </div>
+        </div>
+        <div class="header-actions" id="headerActions"></div>
+      </div>
+    </header>
+    <main id="mainArea"></main>
+  `;
+  renderHeaderActions();
+  renderMain();
+}
+
+function renderHeaderActions(){
+  const el = document.getElementById('headerActions');
+  if(view==='editor'){
+    el.innerHTML = `
+      <button class="btn btn-gray" onclick="LRP.fullPreview()">${ICONS.eye} Full Preview</button>
+      <button class="btn btn-gray" onclick="LRP.saveDraft()">${ICONS.save} Save Draft</button>
+      <button class="btn btn-success" onclick="LRP.finalize()">${ICONS.check} Finalize</button>
+    `;
+  } else if(view==='fullPreview'){
+    el.innerHTML = `
+      <button class="btn btn-gray" onclick="LRP.backToEditor()">${ICONS.edit} Edit</button>
+      <button class="btn btn-gray" onclick="LRP.doPrint()">${ICONS.download} Save as PDF</button>
+      <button class="btn btn-primary" onclick="LRP.doPrint()">${ICONS.printer} Print</button>
+    `;
+  } else {
+    el.innerHTML = '';
+  }
+}
+
+function renderMain(){
+  const el = document.getElementById('mainArea');
+  if(view==='home'){ el.innerHTML = homeHTML(); renderListBody(); }
+  else if(view==='editor'){ el.innerHTML = editorHTML(); updatePreview(); }
+  else if(view==='fullPreview'){ el.innerHTML = fullPreviewHTML(); }
+}
+
+// ── HOME VIEW ────────────────────────────────────────────────────────────
+function homeHTML(){
+  const drafts = records.filter(r=>r.status!=='final');
+  const finalized = records.filter(r=>r.status==='final');
+  return `
+    <div class="home-wrap">
+      <button class="create-card" onclick="LRP.newLR()">
+        <span class="create-icon">${ICONS.plus}</span>
+        <span><div class="create-title">Create New LR</div><div class="create-sub">Start a new Lorry Receipt</div></span>
+      </button>
+      <button class="saved-card" onclick="alert('Saved Lists screen omitted in this prototype — manages offices, vehicles \\u0026 parties used by Pick-from-saved.')">
+        <span class="saved-icon">${ICONS.book}</span>
+        <span><div class="saved-title">Saved Lists</div><div class="saved-sub">Manage offices, vehicles &amp; parties</div></span>
+      </button>
+      <div class="tabs-card">
+        <div class="tabs-row">
+          <button class="tab-btn ${activeTab==='drafts'?'active-draft':''}" onclick="LRP.setTab('drafts')">${ICONS.clock} Drafts <span class="tab-count">${drafts.length}</span></button>
+          <button class="tab-btn ${activeTab==='final'?'active-final':''}" onclick="LRP.setTab('final')">${ICONS.check} Finalized LRs <span class="tab-count">${finalized.length}</span></button>
+        </div>
+        <div class="search-wrap">
+          <input class="search-input" type="text" placeholder="Search by LR#, route, office, consignor…"
+            value="${esc(activeTab==='drafts'?searchDraft:searchFinal)}"
+            oninput="LRP.setSearch(this.value)">
+        </div>
+        <div class="list-body" id="listBody"></div>
+      </div>
+    </div>
+  `;
+}
+
+function filterLRs(list, query){
+  if(!query.trim()) return list;
+  const q = query.toLowerCase();
+  return list.filter(lr => [lr.lrNumber,lr.from,lr.to,lr.issuingOffice,lr.consignorName,lr.consigneeName,lr.date]
+    .some(v => v && String(v).toLowerCase().includes(q)));
+}
+
+function renderListBody(){
+  const body = document.getElementById('listBody');
+  if(!body) return;
+  const isDraft = activeTab==='drafts';
+  const list = filterLRs(isDraft ? records.filter(r=>r.status!=='final') : records.filter(r=>r.status==='final'), isDraft?searchDraft:searchFinal);
+  if(list.length===0){
+    body.innerHTML = `<div class="empty-note">${(isDraft?searchDraft:searchFinal) ? 'No '+(isDraft?'drafts':'finalized LRs')+' match your search' : 'No '+(isDraft?'drafts':'finalized LRs')+' yet'}</div>`;
+    return;
+  }
+  body.innerHTML = list.map(lr => lrCardHTML(lr, isDraft)).join('');
+}
+
+function lrCardHTML(lr, isDraft){
+  const route = [lr.from,lr.to].filter(Boolean).join(' → ') || 'No route';
+  const parties = [lr.consignorName,lr.consigneeName].filter(Boolean).join(' → ');
+  return `
+    <div class="lr-card ${!isDraft?'clickable':''}" ${!isDraft?`onclick="LRP.viewLR('${lr.id}')"`:''}>
+      <div class="lr-status-icon ${isDraft?'draft':'final'}">${isDraft?ICONS.clock:ICONS.check}</div>
+      <div class="lr-card-body">
+        <div class="lr-row1">
+          <span class="lr-num ${!lr.lrNumber?'empty':''}">${lr.lrNumber ? esc(lr.lrNumber) : 'No LR#'}</span>
+          <span class="badge ${isDraft?'draft':'final'}">${isDraft?'Draft':'Final'}</span>
+          <span class="lr-date">${esc(lr.date||'')}</span>
+        </div>
+        <div class="lr-row2"><span>${esc(route)}</span>${lr.vehicleNumber?`<span>·</span><span style="font-weight:600;color:${'#4b5563'}">${esc(lr.vehicleNumber)}</span>`:''}</div>
+        ${parties ? `<div class="lr-row3">${esc(parties)}${lr.issuingOffice?' · '+esc(lr.issuingOffice):''}</div>` : ''}
+      </div>
+      ${isDraft ? `
+      <div class="lr-actions">
+        <button class="act-view" title="View" onclick="event.stopPropagation();LRP.viewLR('${lr.id}')">${ICONS.eye}</button>
+        <button class="act-edit" title="Edit" onclick="event.stopPropagation();LRP.editLR('${lr.id}')">${ICONS.edit}</button>
+        <button class="act-del" title="Delete" onclick="event.stopPropagation();LRP.deleteLR('${lr.id}')">${ICONS.trash}</button>
+      </div>` : ''}
+    </div>
+  `;
+}
+
+// ── EDITOR VIEW ──────────────────────────────────────────────────────────
+function copyCount(lr){
+  const list = Array.isArray(lr.copyType) ? lr.copyType : (lr.copyType?[lr.copyType]:[]);
+  return list.length>0 ? list.length : 1;
+}
+
+function editorHTML(){
+  const lr = activeLR;
+  return `
+    <div class="editor-wrap">
+      <div class="form-col">
+        ${sectionLRDetails(lr)}
+        ${sectionOffices(lr)}
+        ${sectionRouteTrip(lr)}
+        ${sectionParties(lr)}
+        ${sectionShipment(lr)}
+      </div>
+      <div class="preview-col">
+        <div class="preview-panel">
+          <div class="preview-head">
+            <span class="preview-label">Live Preview</span>
+            ${copyCount(lr)>1 ? `<span class="copies-badge">${copyCount(lr)} copies will print</span>` : ''}
+          </div>
+          <div style="overflow:auto;max-height:70vh;border:1px solid #f3f4f6;border-radius:8px;padding:8px;background:#fafafa;">
+            <div id="lr-preview-inline" style="transform:scale(.72);transform-origin:top left;width:148mm;"></div>
+          </div>
+          <div class="preview-actions">
+            <button class="btn btn-outline" onclick="LRP.fullPreview()">${ICONS.eye} Full Preview</button>
+            <button class="btn btn-gray" onclick="LRP.doPrint()">${ICONS.download} Save PDF</button>
+            <button class="btn btn-primary" onclick="LRP.doPrint()">${ICONS.printer} Print</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function sectionLRDetails(lr){
+  const list = Array.isArray(lr.copyType) ? lr.copyType : (lr.copyType?[lr.copyType]:[]);
+  const allSelected = list.length === COPY_TYPE_OPTIONS.length;
+  const label = allSelected ? 'All Copies' : (list.join(', ') || 'Select…');
+  return `
+    <div class="section-card accent-orange">
+      <div class="section-title">LR Details</div>
+      <div class="grid3">
+        <div>
+          <label class="field-label">LR Number<span class="req">*</span></label>
+          <input type="text" value="${esc(lr.lrNumber)}" placeholder="e.g. A174954" oninput="LRP.setField('lrNumber', this.value)">
+        </div>
+        <div>
+          <label class="field-label">Copy Type<span class="req">*</span></label>
+          <div class="copytype-wrap">
+            <button type="button" class="copytype-btn" title="${esc(label)}" onclick="LRP.toggleCopyDropdown()">${esc(label)}</button>
+            ${copyDropdownOpen ? `
+            <div class="copytype-dropdown">
+              <label class="all-opt"><input type="checkbox" ${allSelected?'checked':''} onchange="LRP.toggleAllCopyTypes()"> Print All Copies</label>
+              ${COPY_TYPE_OPTIONS.map(opt => `<label><input type="checkbox" ${list.includes(opt)?'checked':''} onchange="LRP.toggleCopyType('${opt}')"> ${opt}</label>`).join('')}
+            </div>` : ''}
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Date<span class="req">*</span></label>
+          <input type="date" value="${esc(lr.date)}" oninput="LRP.setField('date', this.value)">
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function officeBlock(kind, title, lr){
+  const addrKey = kind+'Office', stateKey=kind+'State', gstinKey=kind+'GSTIN', mobileKey=kind+'Mobile';
+  const options = OFFICES.map((o,i)=>`<option value="${i}">${esc(o.name)} — ${esc(o.state)}</option>`).join('');
+  return `
+    <div>
+      <div class="field-row-head">
+        <label class="field-label" style="margin-bottom:0">${title}<span class="req">*</span></label>
+        <select class="pick-link" style="border:none;background:none;color:var(--orange-500);font-weight:600;font-size:11px" onchange="LRP.pickOffice('${kind}', this.value); this.selectedIndex=0;">
+          <option value="">📋 Pick from saved</option>${options}
+        </select>
+      </div>
+      <input type="text" style="margin-bottom:8px" value="${esc(lr[addrKey])}" placeholder="Office address…" oninput="LRP.setField('${addrKey}', this.value)">
+      <div class="grid2" style="margin-bottom:8px">
+        <div class="sub-field"><label>State</label><input type="text" value="${esc(lr[stateKey])}" oninput="LRP.setField('${stateKey}', this.value)"></div>
+        <div class="sub-field"><label>Mobile</label><input type="text" value="${esc(lr[mobileKey])}" oninput="LRP.setField('${mobileKey}', this.value)"></div>
+      </div>
+      <div class="sub-field"><label>GSTIN</label><input type="text" value="${esc(lr[gstinKey])}" oninput="LRP.setField('${gstinKey}', this.value)"></div>
+    </div>
+  `;
+}
+
+function sectionOffices(lr){
+  return `
+    <div class="section-card accent-orange">
+      <div class="section-title">Offices</div>
+      <div class="grid2">
+        ${officeBlock('issuing','Issuing Office',lr)}
+        ${officeBlock('delivery','Delivery Office',lr)}
+      </div>
+    </div>
+  `;
+}
+
+function selectHTML(label, key, value, options, extraAttrs){
+  return `
+    <div>
+      <label class="field-label">${label}</label>
+      <select class="f-select" ${extraAttrs||''} onchange="LRP.setField('${key}', this.value)">
+        ${options.map(o=>`<option value="${esc(o.value)}" ${o.value===value?'selected':''}>${esc(o.label)}</option>`).join('')}
+      </select>
+    </div>
+  `;
+}
+
+function sectionRouteTrip(lr){
+  const vehicleOptions = VEHICLES.map((v,i)=>`<option value="${i}">${esc(v.vehicleNumber)} — ${esc(v.insuranceCompany)}</option>`).join('');
+  return `
+    <div class="section-card accent-blue">
+      <div class="section-title">Route &amp; Trip</div>
+      <div class="grid3" style="margin-bottom:12px">
+        <div><label class="field-label">From<span class="req">*</span></label><input type="text" value="${esc(lr.from)}" placeholder="Type city name…" oninput="LRP.setField('from', this.value)"></div>
+        <div><label class="field-label">To<span class="req">*</span></label><input type="text" value="${esc(lr.to)}" placeholder="Type city name…" oninput="LRP.setField('to', this.value)"></div>
+        <div>
+          <div class="field-row-head">
+            <label class="field-label" style="margin-bottom:0">Vehicle Number<span class="req">*</span></label>
+            <select class="pick-link" style="border:none;background:none;color:var(--orange-500);font-weight:600;font-size:11px" onchange="LRP.pickVehicle(this.value); this.selectedIndex=0;">
+              <option value="">📋 Pick</option>${vehicleOptions}
+            </select>
+          </div>
+          <input type="text" value="${esc(lr.vehicleNumber)}" placeholder="KA01AB1234" oninput="LRP.setField('vehicleNumber', this.value)">
+        </div>
+        <div class="grid2" style="grid-column:span 2">
+          <div><label class="field-label">Insurance Company</label><input type="text" value="${esc(lr.insuranceCompany)}" placeholder="Auto-filled from vehicle…" oninput="LRP.setField('insuranceCompany', this.value)"></div>
+          <div><label class="field-label">Policy No.</label><input type="text" value="${esc(lr.policyNo)}" placeholder="Auto-filled…" oninput="LRP.setField('policyNo', this.value)"></div>
+        </div>
+      </div>
+      <div class="grid3" style="margin-bottom:12px">
+        ${selectHTML('Segment','segment',lr.segment,[{value:'',label:'— Select —'},{value:'FTL',label:'FTL'},{value:'LTD',label:'LTD'},{value:'SUN',label:'SUN'},{value:'OBC',label:'OBC'},{value:'MM',label:'MM'},{value:'SAARC',label:'SAARC'}])}
+        ${selectHTML('Risk Type','risk',lr.risk,[{value:'',label:'— Select —'},{value:'OR',label:"Owner's Risk (OR)"},{value:'CR',label:"Carrier's Risk (CR)"}])}
+        ${selectHTML('Load Type','loadType',lr.loadType,[{value:'',label:'— Select —'},{value:'Charged Wt',label:'Charged Wt'},{value:'Full Load',label:'Full Load'},{value:'Min. Wt',label:'Min. Wt'},{value:'Fixed',label:'Fixed'},{value:'CFT',label:'CFT'},{value:'No. of Pkgs',label:'No. of Pkgs'},{value:'Rates/Ton',label:'Rates/Ton'}])}
+      </div>
+      <div class="grid3">
+        <div><label class="field-label">Expected Delivery Date</label><input type="date" value="${esc(lr.expectedDeliveryDate)}" oninput="LRP.setField('expectedDeliveryDate', this.value)"></div>
+        ${selectHTML('Booking Basis','bookingBasis',lr.bookingBasis,[{value:'',label:'— Select —'},{value:'topay',label:'To Pay'},{value:'tbb',label:'TBB (To Be Billed)'},{value:'paid',label:'Paid'}])}
+        ${selectHTML('GST Payable By','gstPayableBy',lr.gstPayableBy,[{value:'',label:'— Select —'},{value:'consignor',label:'Consignor'},{value:'consignee',label:'Consignee'},{value:'lt',label:'LT'}])}
+      </div>
+    </div>
+  `;
+}
+
+function partyBlock(prefix, title, cls, lr){
+  const options = PARTIES.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('');
+  const f = k => esc(lr[prefix+k]||'');
+  return `
+    <div class="party-block ${cls}">
+      <div class="field-row-head">
+        <div class="party-title">${title}</div>
+        <select class="pick-link" style="border:none;background:none;color:var(--orange-500);font-weight:600;font-size:11px" onchange="LRP.pickParty('${prefix}', this.value); this.selectedIndex=0;">
+          <option value="">📋 Pick</option>${options}
+        </select>
+      </div>
+      <div><label class="field-label">Name<span class="req">*</span></label><input type="text" value="${f('Name')}" placeholder="Party name…" oninput="LRP.setField('${prefix}Name', this.value)"></div>
+      <div><label class="field-label">Address<span class="req">*</span></label><input type="text" value="${f('Address')}" placeholder="Address…" oninput="LRP.setField('${prefix}Address', this.value)"></div>
+      <div class="grid2">
+        <div class="sub-field"><label>State</label><input type="text" value="${f('State')}" oninput="LRP.setField('${prefix}State', this.value)"></div>
+        <div class="sub-field"><label>Pin Code</label><input type="text" value="${f('PinCode')}" oninput="LRP.setField('${prefix}PinCode', this.value)"></div>
+      </div>
+      <div class="sub-field"><label>GSTIN</label><input type="text" value="${f('GSTIN')}" oninput="LRP.setField('${prefix}GSTIN', this.value)"></div>
+      <div class="sub-field"><label>Mobile</label><input type="text" value="${f('Mobile')}" oninput="LRP.setField('${prefix}Mobile', this.value)"></div>
+      <div class="sub-field"><label>Email</label><input type="text" value="${f('Email')}" oninput="LRP.setField('${prefix}Email', this.value)"></div>
+    </div>
+  `;
+}
+
+function sectionParties(lr){
+  return `
+    <div class="section-card accent-green">
+      <div class="section-title">Consignor &amp; Consignee</div>
+      <div class="party-flex">
+        ${partyBlock('consignor','Consignor (Sender)','consignor',lr)}
+        ${partyBlock('consignee','Consignee (Receiver)','consignee',lr)}
+      </div>
+    </div>
+  `;
+}
+
+const INV_COLS = [
+  {key:'ewayBillNo',label:'E-way Bill No'},{key:'invoiceNo',label:'Invoice No.'},{key:'invoiceDate',label:'Invoice Date',type:'date'},
+  {key:'invoiceAmount',label:'Inv. Amount',type:'number'},{key:'packagingType',label:'Item Pkg Type'},{key:'partNo',label:'Part No.'},
+  {key:'quantity',label:'Quantity',type:'number'},{key:'remarks',label:'Remarks'},
+];
+
+function invoiceTableHTML(lr){
+  const rows = (lr.invoices && lr.invoices.length>0) ? lr.invoices : [emptyInvoiceRow()];
+  return `
+    <div style="margin-top:12px">
+      <div class="field-row-head">
+        <label class="field-label" style="margin-bottom:0">Invoice / E-way Bill Details</label>
+        ${rows.length<10 ? `<button class="inv-add" onclick="LRP.addInvoiceRow()">+ Add Row</button>` : ''}
+      </div>
+      <div class="inv-scroll">
+        <table class="inv-edit">
+          <thead><tr>${INV_COLS.map(c=>`<th>${c.label}</th>`).join('')}<th></th></tr></thead>
+          <tbody>
+            ${rows.map((row,idx)=>`
+              <tr>
+                ${INV_COLS.map(c=>`<td><input type="${c.type||'text'}" value="${esc(row[c.key])}" oninput="LRP.setInvoiceField(${idx}, '${c.key}', this.value)"></td>`).join('')}
+                <td style="text-align:center">${rows.length>1?`<button class="inv-remove" onclick="LRP.removeInvoiceRow(${idx})">×</button>`:''}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function sectionShipment(lr){
+  return `
+    <div class="section-card accent-purple">
+      <div class="section-title">Shipment</div>
+      <div class="grid3">
+        ${selectHTML('Weight Unit','wtUnit',lr.wtUnit||'MT',[{value:'Kg',label:'Kg'},{value:'MT',label:'MT (Metric Ton)'},{value:'Other',label:'Other'}])}
+        <div><label class="field-label">No. of Pkgs</label><input type="number" value="${esc(lr.pkgs)}" oninput="LRP.setField('pkgs', this.value)"></div>
+        <div><label class="field-label">Actual Wt (${esc(lr.wtUnit||'MT')})</label><input type="number" value="${esc(lr.actualWt)}" oninput="LRP.setField('actualWt', this.value)"></div>
+        <div><label class="field-label">Charged Wt (${esc(lr.wtUnit||'MT')})</label><input type="number" value="${esc(lr.chargedWt)}" oninput="LRP.setField('chargedWt', this.value)"></div>
+      </div>
+      ${invoiceTableHTML(lr)}
+      ${shipExpand ? `
+      <div class="grid3" style="margin-top:12px;padding-top:12px;border-top:1px solid #f3f4f6">
+        <div><label class="field-label">Packing Type</label><input type="text" value="${esc(lr.packing)}" placeholder="e.g. Carton" oninput="LRP.setField('packing', this.value)"></div>
+        <div style="grid-column:span 2"><label class="field-label">Description of Goods</label><input type="text" value="${esc(lr.description)}" oninput="LRP.setField('description', this.value)"></div>
+        <div><label class="field-label">Private Mark</label><input type="text" value="${esc(lr.privateMark)}" oninput="LRP.setField('privateMark', this.value)"></div>
+        <div><label class="field-label">Declared Value (₹)</label><input type="number" value="${esc(lr.declaredValue)}" oninput="LRP.setField('declaredValue', this.value)"></div>
+        <div><label class="field-label">Product Code</label><input type="text" value="${esc(lr.productCode)}" oninput="LRP.setField('productCode', this.value)"></div>
+        <div><label class="field-label">Length (in)</label><input type="number" value="${esc(lr.volumeL)}" oninput="LRP.setField('volumeL', this.value)"></div>
+        <div><label class="field-label">Breadth (in)</label><input type="number" value="${esc(lr.volumeB)}" oninput="LRP.setField('volumeB', this.value)"></div>
+        <div><label class="field-label">Height (in)</label><input type="number" value="${esc(lr.volumeH)}" oninput="LRP.setField('volumeH', this.value)"></div>
+      </div>` : ''}
+      <button class="expand-toggle" onclick="LRP.toggleShipExpand()">${shipExpand?'▲ Less':'▼ Packing / Description / Volume / Private Mark…'}</button>
+    </div>
+  `;
+}
+
+// ── FULL PREVIEW VIEW ────────────────────────────────────────────────────
+function fullPreviewHTML(){
+  return `
+    <div class="full-preview-wrap">
+      <div class="full-preview-card">
+        <div id="lr-preview"></div>
+      </div>
+    </div>
+  `;
+}
+
+// ── LR SHEET RENDERER (mirrors src/components/LRPreview.jsx) ───────────
+function af(value, opts){
+  opts = opts || {};
+  const max = opts.max ?? 6.5, min = opts.min ?? 3.5;
+  const style = opts.style || '';
+  return `<span class="af lr-field-value" data-max="${max}" data-min="${min}" style="${style}">${esc(value)||'&nbsp;'}</span>`;
+}
+function afBlock(value, height, style){
+  return `<span class="af-block lr-field-value block" data-max="6.5" data-min="3.5" style="height:${height}px;${style||''}">${esc(value)||' '}</span>`;
+}
+function fieldHTML(label, value){
+  return `<span style="display:block;overflow:hidden"><span class="lr-field-label">${esc(label)}</span>${af(value)}</span>`;
+}
+
+function computeDerived(lr){
+  const volCFT = lr.volumeCFT || ((lr.volumeL && lr.volumeB && lr.volumeH) ? (parseFloat(lr.volumeL)*parseFloat(lr.volumeB)*parseFloat(lr.volumeH)/1728).toFixed(2) : '');
+  const invoices = (lr.invoices && lr.invoices.length>0) ? lr.invoices : [emptyInvoiceRow()];
+  const visibleRows = invoices.filter(r => Object.values(r).some(v=>v && String(v).trim()));
+  const displayRows = visibleRows.length>0 ? visibleRows : [invoices[0]];
+  const totalAmount = displayRows.reduce((s,r)=>s+(parseFloat(r.invoiceAmount)||0),0);
+  const totalQty = displayRows.reduce((s,r)=>s+(parseFloat(r.quantity)||0),0);
+  return { volCFT, displayRows, totalAmount, totalQty };
+}
+
+function riskBoxes(lr){
+  return ['CR','OR'].map(opt => `<span style="margin-right:4px"><span style="display:inline-block;width:7px;height:7px;border:0.5px solid #555;margin-right:1px;background:${lr.risk===opt?'#000':'#fff'};vertical-align:middle"></span>${opt}</span>`).join('');
+}
+function gstBoxes(lr){
+  const map=[['consignor','Consignor'],['consignee','Consignee'],['lt','LT']];
+  return map.map(([v,l]) => `<span style="margin-right:4px"><span style="display:inline-block;width:7px;height:7px;border:0.5px solid #555;margin-right:1px;background:${lr.gstPayableBy===v?'#000':'#fff'};vertical-align:middle"></span>${l}</span>`).join('');
+}
+function bookingBasisText(lr){
+  if(lr.bookingBasis==='topay') return 'To Pay';
+  if(lr.bookingBasis==='tbb') return `TBB at ${esc(lr.tbbLocation)||'—'}`;
+  if(lr.bookingBasis==='paid') return `Paid · MR: ${esc(lr.mrNo)||'—'} · ${esc(lr.mrDate)||''}`;
+  return '—';
+}
+
+function sheetHTML(lr, copyLabel){
+  const { volCFT, displayRows, totalAmount, totalQty } = computeDerived(lr);
+  const invoiceCols = INV_COLS;
+  return `
+  <div class="lr-print-sheet">
+    <table class="lr-table" style="margin-bottom:0">
+      <tbody>
+        <tr>
+          <td style="width:28%;padding:2px 4px">
+            <div style="display:flex;align-items:center;gap:3px;line-height:1.1">
+              <span style="display:inline-flex;width:16px;height:16px;background:#f97316;border-radius:3px;"></span>
+              <span style="font-size:10pt;font-weight:800;color:#1a1a1a;letter-spacing:-.5px">lets transport</span>
+            </div>
+            <div style="font-size:6pt;font-weight:700;color:#222;line-height:1.2">Diptab Ventures Private Limited</div>
+            <div style="font-size:4.5pt;color:#555;margin-top:1px">Sai Nagar Colony, Doddballapur Road No. 2, Bengaluru – 560048 &nbsp;|&nbsp; FSSAI: 10019064001695</div>
+          </td>
+          <td style="width:13%;padding:0;vertical-align:top">
+            <table style="border-collapse:collapse;width:100%;height:100%">
+              <tbody>
+                <tr><td style="border:none;border-bottom:0.5px solid #000;padding:1px 3px;height:50%"><span class="lr-field-label" style="font-weight:700;color:#000">FROM</span>${af(lr.from,{max:6.5,min:4})}</td></tr>
+                <tr><td style="border:none;padding:1px 3px;height:50%"><span class="lr-field-label" style="font-weight:700;color:#000">TO</span>${af(lr.to,{max:6.5,min:4})}</td></tr>
+              </tbody>
+            </table>
+          </td>
+          <td style="width:14%;vertical-align:middle;text-align:center;padding:2px 3px">
+            <span class="lr-field-label" style="display:block;text-align:left;font-weight:700;color:#000">Vehicle No.</span>
+            ${af(lr.vehicleNumber,{max:7,min:4,style:'font-size:7pt;letter-spacing:.5px'})}
+          </td>
+          <td style="width:13%;text-align:center;vertical-align:middle;padding:3px 2px;background:#111">
+            <div style="font-size:6.5pt;font-weight:900;color:#fff;letter-spacing:1px;line-height:1.3;text-transform:uppercase">${esc(copyLabel||'Lorry Copy')}</div>
+          </td>
+          <td style="width:9%;max-width:13mm;overflow:hidden;text-align:center;padding:2px 2px">
+            <div style="font-size:5.5pt;color:#555;font-weight:600;margin-bottom:1px">LR No.</div>
+            <div style="border:1.5px solid #000;border-radius:2px;padding:1px 2px;background:#f9f9f9">${af(lr.lrNumber,{max:10,min:5,style:'font-weight:900;letter-spacing:.5px;color:#000;line-height:1.2;text-align:center'})}</div>
+            <div style="font-size:5.5pt;margin-top:2px;color:#444"><span style="font-weight:700;color:#000">Date: </span>${esc(lr.date)||'—'}</div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="2" style="padding:0">
+            <table style="border-collapse:collapse;width:100%">
+              <tbody>
+                <tr style="height:22px"><td colspan="3" style="border:none;border-bottom:0.5px solid #000;padding:2px 3px;vertical-align:top;overflow:hidden"><span class="lr-field-label" style="font-weight:700;color:#000">Address of Issuing Office</span>${afBlock(lr.issuingOffice,11,'font-weight:600')}</td></tr>
+                <tr>
+                  <td style="border:none;border-right:0.5px solid #000;padding:1px 3px;width:34%"><span class="lr-field-label">State</span>${af(lr.issuingState)}</td>
+                  <td style="border:none;border-right:0.5px solid #000;padding:1px 3px;width:40%"><span class="lr-field-label">GSTIN</span>${af(lr.issuingGSTIN,{max:6.5,min:4})}</td>
+                  <td style="border:none;padding:1px 3px;width:26%"><span class="lr-field-label">Mobile</span>${af(lr.issuingMobile)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </td>
+          <td colspan="3" style="padding:0">
+            <table style="border-collapse:collapse;width:100%">
+              <tbody>
+                <tr style="height:22px"><td colspan="3" style="border:none;border-bottom:0.5px solid #000;padding:2px 3px;vertical-align:top;overflow:hidden"><span class="lr-field-label" style="font-weight:700;color:#000">Address of Delivery Office</span>${afBlock(lr.deliveryOffice,11,'font-weight:600')}</td></tr>
+                <tr>
+                  <td style="border:none;border-right:0.5px solid #000;padding:1px 3px;width:34%"><span class="lr-field-label">State</span>${af(lr.deliveryState)}</td>
+                  <td style="border:none;border-right:0.5px solid #000;padding:1px 3px;width:40%"><span class="lr-field-label">GSTIN</span>${af(lr.deliveryGSTIN,{max:6.5,min:4})}</td>
+                  <td style="border:none;padding:1px 3px;width:26%"><span class="lr-field-label">Mobile</span>${af(lr.deliveryMobile)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table class="lr-table" style="table-layout:fixed">
+      <colgroup><col style="width:50%"><col style="width:50%"></colgroup>
+      <tbody>
+        <tr>
+          <td colspan="2" style="padding:2px 3px;border-bottom:0.5px solid #000">
+            <div style="display:flex;gap:8px;font-size:5.5pt;flex-wrap:wrap">
+              <span><span style="font-weight:700">Segment: </span>${esc(lr.segment)||'—'}</span>
+              <span style="color:#ccc">|</span>
+              <span><span style="font-weight:700">Load Type: </span>${esc(lr.loadType)||'—'}</span>
+              <span style="color:#ccc">|</span>
+              <span><span style="font-weight:700">Risk: </span>${riskBoxes(lr)}</span>
+              <span style="color:#ccc">|</span>
+              <span><span style="font-weight:700">Booking Basis: </span>${bookingBasisText(lr)}</span>
+              <span style="color:#ccc">|</span>
+              <span><span style="font-weight:700">GST Payable By: </span>${gstBoxes(lr)}</span>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="2" style="padding:0">
+            <table style="border-collapse:collapse;width:100%">
+              <tbody>
+                <tr>
+                  <td style="width:22%;background:#222;color:#fff;font-weight:700;font-size:5.5pt;padding:1px 3px"></td>
+                  <td style="width:39%;background:#222;color:#fff;font-weight:700;text-align:center;font-size:6pt;padding:1px 3px">CONSIGNOR</td>
+                  <td style="width:39%;background:#222;color:#fff;font-weight:700;text-align:center;font-size:6pt;padding:1px 3px">CONSIGNEE</td>
+                </tr>
+                <tr style="height:22px">
+                  <td style="border-right:0.5px solid #000;padding:1px 3px;font-weight:700;font-size:5.5pt;vertical-align:middle">Name &amp; Address</td>
+                  <td style="border-right:0.5px solid #000;padding:2px 3px;vertical-align:top;overflow:hidden">${af(lr.consignorName,{max:6.5,min:4,style:'font-weight:700'})}${afBlock(lr.consignorAddress,11)}</td>
+                  <td style="padding:2px 3px;vertical-align:top;overflow:hidden">${af(lr.consigneeName,{max:6.5,min:4,style:'font-weight:700'})}${afBlock(lr.consigneeAddress,11)}</td>
+                </tr>
+                <tr style="height:13px">
+                  <td style="border-right:0.5px solid #000;border-top:0.5px solid #000;padding:1px 3px;font-weight:700;font-size:5.5pt;vertical-align:middle">State &amp; Pincode</td>
+                  <td style="border-right:0.5px solid #000;border-top:0.5px solid #000;padding:1px 3px;vertical-align:middle">${af(`${lr.consignorState||''}${lr.consignorPinCode?' – '+lr.consignorPinCode:''}`)}</td>
+                  <td style="border-top:0.5px solid #000;padding:1px 3px;vertical-align:middle">${af(`${lr.consigneeState||''}${lr.consigneePinCode?' – '+lr.consigneePinCode:''}`)}</td>
+                </tr>
+                <tr style="height:13px">
+                  <td style="border-right:0.5px solid #000;border-top:0.5px solid #000;padding:1px 3px;font-weight:700;font-size:5.5pt;vertical-align:middle">GSTIN</td>
+                  <td style="border-right:0.5px solid #000;border-top:0.5px solid #000;padding:1px 3px;vertical-align:middle">${af(lr.consignorGSTIN,{max:6.5,min:4})}</td>
+                  <td style="border-top:0.5px solid #000;padding:1px 3px;vertical-align:middle">${af(lr.consigneeGSTIN,{max:6.5,min:4})}</td>
+                </tr>
+                <tr style="height:13px">
+                  <td style="border-right:0.5px solid #000;border-top:0.5px solid #000;padding:1px 3px;font-weight:700;font-size:5.5pt;vertical-align:middle">Phone &amp; Email</td>
+                  <td style="border-right:0.5px solid #000;border-top:0.5px solid #000;padding:1px 3px;vertical-align:middle">${af(lr.consignorPhone||lr.consignorMobile,{style:'line-height:1.2'})}${af(lr.consignorEmail,{max:5,min:3.5,style:'font-size:5pt;color:#444'})}</td>
+                  <td style="border-top:0.5px solid #000;padding:1px 3px;vertical-align:middle">${af(lr.consigneePhone||lr.consigneeMobile,{style:'line-height:1.2'})}${af(lr.consigneeEmail,{max:5,min:3.5,style:'font-size:5pt;color:#444'})}</td>
+                </tr>
+              </tbody>
+            </table>
+          </td>
+        </tr>
+
+        <tr>
+          <td colspan="2" style="padding:0">
+            <table class="lr-table" style="width:100%;table-layout:fixed">
+              <colgroup><col style="width:5%"><col style="width:10%"><col style="width:15%"><col style="width:15%"><col style="width:10%"><col style="width:12%"><col style="width:13%"><col style="width:10%"><col style="width:10%"></colgroup>
+              <tbody>
+                <tr>
+                  <td rowspan="3" style="vertical-align:middle;writing-mode:vertical-rl;text-align:center;font-size:5pt;font-weight:700;letter-spacing:1px;background:#000;color:#fff;transform:rotate(180deg)">GOODS</td>
+                  <td style="height:13px;vertical-align:top">${fieldHTML('Pkgs',lr.pkgs)}</td>
+                  <td style="vertical-align:top">${fieldHTML('Packing',lr.packing)}</td>
+                  <td style="vertical-align:top">${fieldHTML('Private Mark',lr.privateMark)}</td>
+                  <td rowspan="2" style="vertical-align:top">${fieldHTML(`Actual Wt. (${lr.wtUnit||'MT'})`,lr.actualWt)}</td>
+                  <td rowspan="2" colspan="2" style="vertical-align:top">${fieldHTML(`Charged Wt. as Agreed (${lr.wtUnit||'MT'})`,lr.chargedWt)}</td>
+                  <td rowspan="2" colspan="2" style="vertical-align:top">${fieldHTML('Vol. L×B×H=CFT',`${lr.volumeL||''}×${lr.volumeB||''}×${lr.volumeH||''}${volCFT?'='+volCFT:''}`)}</td>
+                </tr>
+                <tr>
+                  <td style="height:13px;vertical-align:top">${fieldHTML('Decl. Value',lr.declaredValue)}</td>
+                  <td colspan="2" style="vertical-align:top">${fieldHTML('Description (Said to contain)',lr.description)}</td>
+                </tr>
+                <tr>
+                  <td colspan="2">${fieldHTML('Vehicle No.',lr.vehicleNumber)}</td>
+                  <td colspan="3">${fieldHTML('Insurance Company',lr.insuranceCompany)}</td>
+                  <td colspan="2">${fieldHTML('Policy No.',lr.policyNo)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </td>
+        </tr>
+
+        <tr>
+          <td colspan="2" style="padding:0">
+            <table class="lr-table" style="width:100%;table-layout:fixed;border-collapse:collapse">
+              <thead><tr style="background:#222;color:#fff">${invoiceCols.map(c=>`<th style="font-size:5pt;font-weight:700;padding:1px 3px;text-align:left;border-right:0.5px solid #555">${c.label}</th>`).join('')}</tr></thead>
+              <tbody>
+                ${displayRows.map(row => `<tr>${invoiceCols.map(c=>`<td style="padding:1px 3px;border-right:0.5px solid #ccc;border-bottom:0.5px solid #ccc;vertical-align:middle">${af(row[c.key],{max:5.5,min:3.5})}</td>`).join('')}</tr>`).join('')}
+                <tr style="background:#f0f0f0">
+                  <td colspan="3" style="padding:1px 3px;font-weight:700;font-size:5pt">Totals</td>
+                  <td style="padding:1px 3px;font-weight:700;font-size:5.5pt;border-right:0.5px solid #ccc">${af(totalAmount?totalAmount.toFixed(2):'',{max:5.5,min:3.5})}</td>
+                  <td colspan="2" style="padding:1px 3px;border-right:0.5px solid #ccc"></td>
+                  <td style="padding:1px 3px;font-weight:700;font-size:5.5pt;border-right:0.5px solid #ccc">${af(totalQty?String(totalQty):'',{max:5.5,min:3.5})}</td>
+                  <td style="padding:1px 3px"></td>
+                </tr>
+              </tbody>
+            </table>
+          </td>
+        </tr>
+
+        <tr>
+          <td style="padding:0;vertical-align:top">
+            <table style="border-collapse:collapse;width:100%;height:100%">
+              <tbody>
+                <tr><td style="padding:2px 3px;font-size:3pt;color:#555;line-height:1.3;border-bottom:0.5px solid #000">I/We hereby confirm that particulars of goods as described in the consignment note does not mismatch with actual goods and we/I am/are responsible for the goods if any claim arises. We/I have read the terms &amp; conditions printed on the consignment note &amp; agree to be bound by the same.</td></tr>
+                <tr><td style="background:#333;color:#fff;font-weight:700;text-align:center;font-size:5.5pt;padding:1px 3px">CONSIGNOR SIGNATURE</td></tr>
+                <tr><td style="height:10px;padding:2px 3px;vertical-align:bottom;font-size:5pt;color:#666">Sign: __________________ &nbsp; Date: ________</td></tr>
+                <tr><td style="background:#333;color:#fff;font-weight:700;text-align:center;font-size:5.5pt;padding:1px 3px;border-top:0.5px solid #000">EXPECTED DELIVERY DATE</td></tr>
+                <tr><td style="height:14px;padding:2px 3px;vertical-align:middle;text-align:center"><span class="lr-field-value" style="font-size:7pt;font-weight:700">${esc(lr.expectedDeliveryDate)||'<span style="color:#aaa">—</span>'}</span></td></tr>
+              </tbody>
+            </table>
+          </td>
+          <td style="padding:0;vertical-align:top">
+            <div style="display:flex;flex-direction:column;height:100%">
+              <div style="background:#333;color:#fff;font-weight:700;text-align:center;font-size:5.5pt;padding:1px 3px">SPACE FOR ACKNOWLEDGMENT (CONSIGNEE)</div>
+              <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:2px 3px;font-size:5pt;color:#666">
+                <div style="margin-bottom:4px">Date:</div>
+                <div>Sign / Stamp:</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="font-size:4.5pt;color:#666;margin-top:2px;padding-left:2px">CAUTION: Any copy of this Consignment note is not negotiable through any Bank/financial institution/Agency for collection discounting or Credit purposes.</div>
+  </div>
+  `;
+}
+
+function buildPreviewHTML(lr){
+  const list = (Array.isArray(lr.copyType) && lr.copyType.length>0) ? lr.copyType : ['Lorry Copy'];
+  return list.map((cl,idx) => `<div class="lr-copy-page" style="${idx>0?'margin-top:12px':''}">${sheetHTML(lr, cl)}</div>`).join('');
+}
+
+function applyAutoFit(root){
+  root.querySelectorAll('.af').forEach(el=>{
+    const max = parseFloat(el.dataset.max||'6.5'), min = parseFloat(el.dataset.min||'3.5');
+    let size = max; el.style.fontSize = size+'pt';
+    let guard=0;
+    while(el.scrollWidth > el.offsetWidth && size > min && guard<60){ size -= 0.25; el.style.fontSize = size+'pt'; guard++; }
+  });
+  root.querySelectorAll('.af-block').forEach(el=>{
+    const max = parseFloat(el.dataset.max||'6.5'), min = parseFloat(el.dataset.min||'3.5');
+    let size = max; el.style.fontSize = size+'pt';
+    let guard=0;
+    while(el.scrollHeight > el.offsetHeight && size > min && guard<60){ size -= 0.25; el.style.fontSize = size+'pt'; guard++; }
+  });
+}
+
+function updatePreview(){
+  const inline = document.getElementById('lr-preview-inline');
+  if(inline && activeLR){ inline.innerHTML = buildPreviewHTML(activeLR); applyAutoFit(inline); }
+}
+
+// Full-preview view is filled explicitly by LRP.fullPreview()/viewLR() after render(),
+// since its container starts empty and only needs populating once per view-entry.
+function renderFullPreviewContent(){
+  const container = document.querySelector('.full-preview-card > div');
+  if(container){
+    container.id = 'lr-preview';
+    container.innerHTML = buildPreviewHTML(activeLR);
+    applyAutoFit(container);
+  }
+}
+
+// ── Action namespace (all inline event handlers call into this) ────────
+window.LRP = {
+  newLR(){
+    let next = defaultLR();
+    next.lrNumber = getNextLRNumber(records);
+    activeLR = next;
+    shipExpand = false;
+    view = 'editor';
+    render();
+  },
+  editLR(id){
+    const lr = records.find(r=>r.id===id);
+    activeLR = { ...lr };
+    shipExpand = false;
+    view = 'editor';
+    render();
+  },
+  viewLR(id){
+    const lr = records.find(r=>r.id===id);
+    activeLR = { ...lr };
+    view = 'fullPreview';
+    render();
+    renderFullPreviewContent();
+  },
+  deleteLR(id){
+    if(!confirm('Delete this LR?')) return;
+    records = records.filter(r=>r.id!==id);
+    persist(records);
+    renderListBody();
+  },
+  goHome(){ view='home'; activeLR=null; render(); },
+  fullPreview(){ view='fullPreview'; render(); renderFullPreviewContent(); },
+  backToEditor(){ view='editor'; render(); },
+  setTab(tab){ activeTab=tab; renderMain(); renderListBody(); },
+  setSearch(val){
+    if(activeTab==='drafts') searchDraft=val; else searchFinal=val;
+    renderListBody();
+  },
+  setField(key, value){
+    activeLR[key] = value;
+    updatePreview();
+  },
+  pickOffice(kind, idx){
+    if(idx==='') return;
+    const o = OFFICES[idx];
+    activeLR[kind+'Office'] = o.address + ' | ' + o.name;
+    activeLR[kind+'State'] = o.state;
+    activeLR[kind+'GSTIN'] = o.gstin;
+    activeLR[kind+'Mobile'] = o.mobile;
+    renderMain();
+  },
+  pickVehicle(idx){
+    if(idx==='') return;
+    const v = VEHICLES[idx];
+    activeLR.vehicleNumber = v.vehicleNumber;
+    activeLR.insuranceCompany = v.insuranceCompany;
+    activeLR.policyNo = v.policyNo;
+    renderMain();
+  },
+  pickParty(prefix, idx){
+    if(idx==='') return;
+    const p = PARTIES[idx];
+    activeLR[prefix+'Name'] = p.name;
+    activeLR[prefix+'GSTIN'] = p.gstin;
+    activeLR[prefix+'Mobile'] = p.mobile;
+    activeLR[prefix+'Email'] = p.email;
+    activeLR[prefix+'Address'] = p.address;
+    activeLR[prefix+'State'] = p.state;
+    activeLR[prefix+'PinCode'] = p.pinCode;
+    renderMain();
+  },
+  toggleCopyDropdown(){ copyDropdownOpen = !copyDropdownOpen; renderMain(); },
+  toggleCopyType(opt){
+    let list = Array.isArray(activeLR.copyType) ? activeLR.copyType.slice() : (activeLR.copyType?[activeLR.copyType]:[]);
+    if(list.includes(opt)){
+      if(list.length===1) return; // keep at least one
+      list = list.filter(o=>o!==opt);
+    } else {
+      list.push(opt);
+    }
+    activeLR.copyType = list;
+    renderMain();
+  },
+  toggleAllCopyTypes(){
+    const list = Array.isArray(activeLR.copyType) ? activeLR.copyType : [];
+    activeLR.copyType = (list.length===COPY_TYPE_OPTIONS.length) ? [COPY_TYPE_OPTIONS[0]] : COPY_TYPE_OPTIONS.slice();
+    renderMain();
+  },
+  addInvoiceRow(){
+    const rows = activeLR.invoices && activeLR.invoices.length ? activeLR.invoices : [emptyInvoiceRow()];
+    if(rows.length>=10) return;
+    activeLR.invoices = [...rows, emptyInvoiceRow()];
+    renderMain();
+  },
+  removeInvoiceRow(idx){
+    const rows = activeLR.invoices || [];
+    if(rows.length<=1) return;
+    activeLR.invoices = rows.filter((_,i)=>i!==idx);
+    renderMain();
+  },
+  setInvoiceField(idx, key, val){
+    const rows = (activeLR.invoices||[emptyInvoiceRow()]).slice();
+    rows[idx] = { ...rows[idx], [key]: val };
+    activeLR.invoices = rows;
+    updatePreview();
+  },
+  toggleShipExpand(){ shipExpand = !shipExpand; renderMain(); },
+  saveDraft(){ this._save('draft'); },
+  finalize(){ this._save('final'); },
+  _save(status){
+    const now = new Date().toISOString();
+    const lr = { ...activeLR, status };
+    if(lr.id){
+      records = records.map(r => r.id===lr.id ? { ...lr, updatedAt: now } : r);
+    } else {
+      lr.id = generateId(); lr.createdAt = now; lr.updatedAt = now;
+      records = [lr, ...records];
+    }
+    persist(records);
+    activeLR = lr;
+    if(status==='final'){ view='home'; render(); }
+    else { alert('Draft saved.'); }
+  },
+  doPrint(){ window.print(); },
+};
+
+// ── Boot ──────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>

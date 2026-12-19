@@ -1,0 +1,16 @@
+export const INDIAN_CITIES = [
+  'Agra', 'Ahmedabad', 'Aizawl', 'Ajmer', 'Aligarh', 'Allahabad', 'Alwar', 'Ambala',
+  'Amravati', 'Amritsar', 'Anand', 'Aurangabad', 'Bareilly', 'Belgaum', 'Bengaluru',
+  'Bhopal', 'Bhubaneswar', 'Bikaner', 'Bilaspur', 'Chandigarh', 'Chennai', 'Coimbatore',
+  'Cuttack', 'Daman', 'Dehradun', 'Delhi', 'Dhanbad', 'Durgapur', 'Erode', 'Faridabad',
+  'Ghaziabad', 'Gorakhpur', 'Guntur', 'Gurgaon', 'Guwahati', 'Gwalior', 'Hubballi',
+  'Hyderabad', 'Imphal', 'Indore', 'Itanagar', 'Jabalpur', 'Jaipur', 'Jalandhar',
+  'Jammu', 'Jamnagar', 'Jamshedpur', 'Jodhpur', 'Kakinada', 'Kalyan', 'Kanpur',
+  'Kochi', 'Kohima', 'Kolkata', 'Kollam', 'Kota', 'Kozhikode', 'Lucknow', 'Ludhiana',
+  'Madurai', 'Mangaluru', 'Meerut', 'Moradabad', 'Mumbai', 'Mysuru', 'Nagpur',
+  'Nashik', 'Navi Mumbai', 'Noida', 'Panaji', 'Patna', 'Pondicherry', 'Pune',
+  'Raipur', 'Rajkot', 'Ranchi', 'Rourkela', 'Salem', 'Shillong', 'Shimla',
+  'Siliguri', 'Silvassa', 'Srinagar', 'Surat', 'Thane', 'Thiruvananthapuram',
+  'Tiruchirappalli', 'Tiruppur', 'Udaipur', 'Vadodara', 'Varanasi', 'Vijayawada',
+  'Visakhapatnam', 'Warangal',
+];
